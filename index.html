@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>A Birthday Surprise</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: one centered screen at a time: envelope -> cake -> reasons -> letter. Single rosy look. */
+:root{--bg:#3a0d2e;--bg2:#7a1f4f;--paper:#fff3f6;--ink:#4a1237;--rose:#ff5c8a;--gold:#ffd27a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 20%,var(--bg2),var(--bg) 70%);color:var(--paper);font-family:Quicksand,system-ui,sans-serif;text-align:center;overflow-x:hidden}
+main{min-height:92vh;display:flex;align-items:center;justify-content:center;padding-block:32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));position:relative;z-index:1}
+section{width:100%;max-width:420px;animation:in .7s ease}
+@keyframes in{from{transform:translateY(24px);opacity:.2}to{transform:none;opacity:1}}
+h1,h2{font-family:'Dancing Script',cursive;line-height:1.2;margin:0 0 12px;text-wrap:balance}
+h1{font-size:2.8rem}h2{font-size:2.3rem}
+button{font:700 1rem Quicksand,system-ui,sans-serif;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.btn{margin-top:24px;border:0;border-radius:40px;padding:14px 30px;background:var(--rose);color:#2b0720;box-shadow:0 8px 24px #0005}
+.env{margin:28px auto 8px;display:block;width:220px;height:150px;border:0;padding:0;border-radius:10px;position:relative;background:var(--paper);box-shadow:0 16px 40px #0006;animation:bob 2s ease-in-out infinite}
+.env::before{content:"";position:absolute;inset:0 0 40% 0;background:#ffc2d4;clip-path:polygon(0 0,100% 0,50% 100%)}
+.env span{position:absolute;left:50%;top:60%;transform:translate(-50%,-50%);font-size:3rem;color:var(--rose)}
+@keyframes bob{50%{transform:translateY(-10px)}}
+.cake{width:230px;margin:92px auto 0;position:relative}
+.candles{position:absolute;bottom:100%;left:0;right:0;display:flex;justify-content:center;gap:34px}
+.candle{width:10px;height:42px;border-radius:4px;background:repeating-linear-gradient(45deg,var(--paper) 0 6px,var(--rose) 6px 12px);position:relative}
+.candle::after{content:"";position:absolute;bottom:100%;left:-3px;width:16px;height:24px;border-radius:50% 50% 50% 50%/65% 65% 35% 35%;background:var(--gold);box-shadow:0 0 20px 6px #ffb34788;animation:flame .3s ease-in-out infinite alternate}
+@keyframes flame{to{transform:scale(.85,1.1) rotate(4deg)}}
+.out .candle::after{display:none}
+.top{height:50px;background:#ffc2d4;border-radius:16px 16px 0 0;border-bottom:12px dotted var(--paper)}
+.base{height:80px;background:var(--rose);border-radius:0 0 14px 14px}
+.cards{display:grid;gap:12px;margin-top:16px}
+.card{min-height:76px;border:2px dashed var(--rose);border-radius:18px;background:#ffffff14;color:var(--paper);padding:14px}
+.card.open{background:var(--paper);color:var(--ink);border-style:solid}
+.letter{background:var(--paper);color:var(--ink);border-radius:20px;padding:28px 22px;box-shadow:0 16px 40px #0006}
+.letter p{line-height:1.7;white-space:pre-line}
+.heart{position:fixed;bottom:-40px;color:var(--rose);pointer-events:none;animation:rise linear forwards}
+@keyframes rise{to{transform:translateY(-115vh) rotate(40deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.heart{display:none}}
+</style>
+
+<main>
+<section id="s1">
+  <h1>Hey <span class="name"></span>,</h1>
+  <p><strong>6th December</strong> is special because it's your day.</p>
+  <button class="env" id="env" aria-label="Open your surprise"><span>&#10084;</span></button>
+  <p>Tap the envelope 💌</p>
+</section>
+
+<section id="s2" hidden>
+  <h1>Happy Birthday, <span class="name"></span>! 🎉</h1>
+  <p id="wishText">Close your eyes, make a wish, then blow out the candles.</p>
+  <div class="cake" id="cake">
+    <div class="candles"><i class="candle"></i><i class="candle"></i><i class="candle"></i></div>
+    <div class="top"></div><div class="base"></div>
+  </div>
+  <button class="btn" id="blow">Blow the candles 🌬️</button>
+</section>
+
+<section id="s3" hidden>
+  <h2>Why you're so special</h2>
+  <p>Tap each card 💕</p>
+  <div class="cards" id="cards"></div>
+  <button class="btn" id="toLetter">One last thing 💝</button>
+</section>
+
+<section id="s4" hidden>
+  <div class="letter">
+    <h2>My dearest Annu,</h2>
+    <p id="msg"></p>
+    <h2 id="from"></h2>
+  </div>
+  <button class="btn" id="again">See it again ↻</button>
+</section>
+</main>
+
+<script>
+// ===== EDIT ONLY THIS PART =====
+const HER_NAME = "Annu";
+const YOUR_NAME = "Abhi";
+const REASONS = [
+  "7 years together, and you're still the one I choose 💕",
+  "I may irritate and annoy you, but I love you the most 😜",
+  "Even from far away, you're close to my heart 🤍"
+];
+const MESSAGE = "Happy birthday! 7 years together, and I still love you the most.\nYes, I irritate you and annoy you (and I'm not promising to stop 😜).\nI wish I could be there with you today. The distance is for now, and I'm going to meet you soon.\nUntil then, here's a virtual hug 🤗";
+// ===============================
+
+const $ = id => document.getElementById(id);
+document.querySelectorAll('.name').forEach(e => e.textContent = HER_NAME);
+$('msg').textContent = MESSAGE;
+$('from').textContent = "Yours, " + YOUR_NAME + " ❤️";
+
+function show(id){ ['s1','s2','s3','s4'].forEach(s => $(s).hidden = s !== id); scrollTo(0,0); }
+function heart(){
+  const h = document.createElement('span');
+  h.className = 'heart'; h.textContent = '❤';
+  h.style.left = Math.random()*92 + 'vw';
+  h.style.fontSize = 12 + Math.random()*26 + 'px';
+  h.style.animationDuration = 4 + Math.random()*4 + 's';
+  document.body.appendChild(h);
+  setTimeout(() => h.remove(), 8000);
+}
+const burst = () => { for(let i=0;i<30;i++) setTimeout(heart, i*60); };
+setInterval(heart, 700);
+
+REASONS.forEach((text,i) => {
+  const b = document.createElement('button');
+  b.className = 'card'; b.textContent = 'Reason ' + (i+1) + ' 🎁';
+  b.onclick = () => { b.textContent = text; b.classList.add('open'); heart(); };
+  $('cards').appendChild(b);
+});
+
+let blown = false;
+$('env').onclick = () => { show('s2'); burst(); };
+$('blow').onclick = () => {
+  if(blown){ show('s3'); return; }
+  blown = true; $('cake').classList.add('out'); burst();
+  $('wishText').textContent = "Yay! I hope your wish comes true ✨";
+  $('blow').textContent = "Next surprise →";
+};
+$('toLetter').onclick = () => { show('s4'); burst(); };
+$('again').onclick = () => location.reload();
+</script>
+</body>
+</html>
